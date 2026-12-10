@@ -166,9 +166,7 @@ export class TasksService {
     }
 
     if (!response.ok) {
-      throw new BadGatewayException(
-        `Layanan AI mengembalikan status ${response.status}`,
-      );
+      throw new BadGatewayException(`Layanan AI sedang bermasalah`);
     }
 
     const payload = (await response.json()) as GroqChatCompletionResponse;
