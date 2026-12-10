@@ -8,12 +8,14 @@ import {
   Delete,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@/auth/jwt-auth.guard';
+import { CurrentUser } from '@/auth/decorator/current-user.decorator';
 
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import { RecommendedTaskDto } from './dto/recommended-task.dto';
 
 @ApiTags('tasks')
 @ApiBearerAuth()
@@ -28,6 +30,15 @@ export class TasksController {
     @Body() createTaskDto: CreateTaskDto,
   ) {
     return this.tasksService.create(eventId, createTaskDto);
+  }
+
+  @Get('recommend')
+  @ApiOkResponse({ type: RecommendedTaskDto })
+  recommend(
+    @Param('eventId') eventId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.tasksService.recommend(eventId, userId);
   }
 
   @Get()
