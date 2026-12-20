@@ -17,20 +17,23 @@ export function IsAfterDate(
       options: validationOptions,
       validator: {
         validate(value: unknown, args: ValidationArguments) {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
           const [relatedPropertyName] = args.constraints;
-          const relatedValue = (args.object as Record<string, unknown>)[
-            relatedPropertyName
-          ];
+          const relatedValue =
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+            (args.object as Record<string, unknown>)[relatedPropertyName];
 
           if (!value || !relatedValue) {
             return true;
           }
 
+          // eslint-disable-next-line @typescript-eslint/no-base-to-string
           const end = value instanceof Date ? value : new Date(String(value));
           const start =
             relatedValue instanceof Date
               ? relatedValue
-              : new Date(String(relatedValue));
+              : // eslint-disable-next-line @typescript-eslint/no-base-to-string
+                new Date(String(relatedValue));
 
           if (Number.isNaN(end.getTime()) || Number.isNaN(start.getTime())) {
             return false;
@@ -39,6 +42,7 @@ export function IsAfterDate(
           return end.getTime() >= start.getTime();
         },
         defaultMessage(args: ValidationArguments) {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
           const [relatedPropertyName] = args.constraints;
           return `${args.property} harus sama atau setelah ${relatedPropertyName}`;
         },
