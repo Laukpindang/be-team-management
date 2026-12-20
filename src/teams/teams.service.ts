@@ -49,6 +49,14 @@ export class TeamsService {
   }
 
   async joinTeam(userId: string, teamId: string) {
+    const team = await this.prisma.team.findUnique({
+      where: { id: teamId },
+      select: { id: true },
+    });
+    if (!team) {
+      throw new NotFoundException(`Tim dengan id ${teamId} tidak ditemukan`);
+    }
+
     const existingMember = await this.prisma.teamMember.findFirst({
       where: {
         teamId,
@@ -79,6 +87,21 @@ export class TeamsService {
     return this.prisma.teamMember.findFirst({
       where: { userId },
       select: { id: true, team: { select: { id: true } } },
+    });
+  }
+
+  getMyTasks(teamId: string, userId: string) {
+    return this.prisma.task.findMany({
+      where: {
+        assigneeId: userId,
+        event: { teamId },
+      },
+      orderBy: { dueDate: 'asc' },
+      include: {
+        event: {
+          select: { id: true, name: true },
+        },
+      },
     });
   }
 

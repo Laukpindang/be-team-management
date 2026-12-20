@@ -7,8 +7,8 @@ export class UpdateTaskDto {
   @IsIn(['UNASSIGNED', 'IN_PROGRESS', 'COMPLETED'])
   status!: 'UNASSIGNED' | 'IN_PROGRESS' | 'COMPLETED';
 
-  @ApiProperty()
+  @ApiProperty({ required: false, nullable: true })
   @IsString()
   @IsOptional()
-  assigneeId?: string;
+  assigneeId?: string | null;
 }

@@ -53,6 +53,11 @@ export class TeamsController {
     return this.teamsService.getStats(id);
   }
 
+  @Get(':id/my-tasks')
+  myTasks(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.teamsService.getMyTasks(id, userId);
+  }
+
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.teamsService.remove(id);
