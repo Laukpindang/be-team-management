@@ -32,6 +32,11 @@ export class EventsController {
     return this.eventsService.findAll(teamId);
   }
 
+  @Get('with-tasks')
+  findAllWithTasks(@Param('teamId') teamId: string) {
+    return this.eventsService.findAllWithTasks(teamId);
+  }
+
   @Get(':id')
   findOne(@Param('teamId') teamId: string, @Param('id') id: string) {
     return this.eventsService.findOne(teamId, id);

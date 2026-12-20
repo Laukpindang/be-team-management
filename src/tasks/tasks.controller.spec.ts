@@ -1,20 +1,25 @@
-import { Test, TestingModule } from '@nestjs/testing';
+jest.mock('@/prisma/prisma.service', () => ({
+  PrismaService: class {},
+}));
+
 import { TasksController } from './tasks.controller';
 import { TasksService } from './tasks.service';
 
 describe('TasksController', () => {
-  let controller: TasksController;
+  it('delegates recommend to TasksService with eventId and current user id', async () => {
+    const expected = {
+      title: 'Confirm catering order',
+      description: 'Verify final headcount and dietary options with caterer.',
+      dueDate: '2026-11-19T10:00:00.000Z',
+    };
+    const recommendMock = jest.fn().mockResolvedValue(expected);
+    const controller = new TasksController({
+      recommend: recommendMock,
+    } as unknown as TasksService);
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [TasksController],
-      providers: [TasksService],
-    }).compile();
+    const result = await controller.recommend('event-1', 'user-1');
 
-    controller = module.get<TasksController>(TasksController);
-  });
-
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
+    expect(recommendMock).toHaveBeenCalledWith('event-1', 'user-1');
+    expect(result).toEqual(expected);
   });
 });

@@ -1,20 +1,21 @@
-import { Test, TestingModule } from '@nestjs/testing';
+jest.mock('@/prisma/prisma.service', () => ({
+  PrismaService: class {},
+}));
+
 import { EventsController } from './events.controller';
 import { EventsService } from './events.service';
 
 describe('EventsController', () => {
-  let controller: EventsController;
+  it('delegates findAllWithTasks to EventsService with teamId', async () => {
+    const expected = [{ id: 'event-1', name: 'Launch', tasks: [] }];
+    const findAllWithTasksMock = jest.fn().mockResolvedValue(expected);
+    const controller = new EventsController({
+      findAllWithTasks: findAllWithTasksMock,
+    } as unknown as EventsService);
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [EventsController],
-      providers: [EventsService],
-    }).compile();
+    const result = await controller.findAllWithTasks('team-1');
 
-    controller = module.get<EventsController>(EventsController);
-  });
-
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
+    expect(findAllWithTasksMock).toHaveBeenCalledWith('team-1');
+    expect(result).toEqual(expected);
   });
 });

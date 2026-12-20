@@ -17,6 +17,19 @@ export class EventsService {
     });
   }
 
+  findAllWithTasks(teamId: string) {
+    return this.prisma.event.findMany({
+      where: { teamId },
+      omit: { teamId: true, createdAt: true, updatedAt: true },
+      orderBy: { startTime: 'asc' },
+      include: {
+        tasks: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+  }
+
   async findOne(teamId: string, id: string) {
     const event = await this.prisma.event.findUnique({ where: { id, teamId } });
     if (!event) {
